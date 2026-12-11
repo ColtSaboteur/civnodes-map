@@ -1,8 +1,35 @@
 # CivNodes Map
 
-A static map for CivNodes. Website files live in `site/`; tiles and map bounds live in
-[`civnodes-map-tiles`](https://github.com/ColtSaboteur/civnodes-map-tiles), cloned at `site/map-data/`.
-Photosphere images and locations live in
-[`civnodes-map-panoramas`](https://github.com/ColtSaboteur/civnodes-map-panoramas), cloned at `site/panoramas/`.
+An interactive map of the CivNodes world, with settlements, claims, photospheres, and player-provided overlays.
 
-See [updating map data and previewing locally](docs/updating.md).
+[**Open the map**](https://civ-nodes-map.com/) · [Updating map data](docs/updating.md) · [CivNodes](https://civnodes.com/)
+
+![CivNodes map preview](site/images/og_image.png)
+
+## Explore
+
+- Jump to X/Z coordinates and inspect the world map.
+- Toggle settlements, claims, and 360° photospheres.
+- Load node data from the included JSMacros scraper or a SnitchMod database as an overlay.
+
+## Run locally
+
+From this repository's root, clone the two data repositories and serve the site:
+
+```sh
+git clone https://github.com/ColtSaboteur/civnodes-map-tiles.git site/map-data
+git clone https://github.com/ColtSaboteur/civnodes-map-panoramas.git site/panoramas
+python3 -m http.server --directory site 8080
+```
+
+Open [localhost:8080](http://localhost:8080). The browser loads Leaflet, SQL.js, and the photosphere viewer from CDNs.
+
+## Data and deployment
+
+| Repository | Contents |
+| --- | --- |
+| [civnodes-map](https://github.com/ColtSaboteur/civnodes-map) | Website, settlements, claims image, and tile generator |
+| [civnodes-map-tiles](https://github.com/ColtSaboteur/civnodes-map-tiles) | Map tiles and world bounds |
+| [civnodes-map-panoramas](https://github.com/ColtSaboteur/civnodes-map-panoramas) | Photosphere images and locations |
+
+The GitHub Pages workflow checks out the data repositories' `main` branches during deployment. See the [update guide](docs/updating.md) for rendering tiles, editing data, and testing changes.
