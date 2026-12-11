@@ -312,9 +312,10 @@ import { claimsData } from "./claims-data.js";
     const bounds = L.latLngBounds([world.minZ, world.minX], [world.minZ + world.size, world.minX + world.size]);
     const map = L.map("map", { attributionControl: false, crs: worldCrs(world), keyboard: false, minZoom: settings.minZoom, maxZoom: settings.maxZoom, maxBounds: bounds });
     new ResizeObserver(() => map.invalidateSize({ pan: false })).observe(map.getContainer());
-    L.tileLayer("map-data/tiles/{z}/{x}/{y}.png", {
-      minZoom: settings.minZoom, maxZoom: settings.maxZoom, tileSize: settings.tileSize, noWrap: true, bounds
-    }).on("tileerror", () => setStatus(mapStatus, "A map tile could not load. Run the updater again and republish site/.", true)).addTo(map);
+    L.tileLayer(settings.tileUrl || "map-data/tiles/{z}/{x}/{y}.png", {
+      minZoom: settings.minZoom, maxZoom: settings.maxZoom, tileSize: settings.tileSize, noWrap: true, bounds,
+      referrerPolicy: "no-referrer"
+    }).on("tileerror", () => setStatus(mapStatus, "A terrain tile could not load. Try reloading the map.", true)).addTo(map);
     map.fitBounds(bounds, { padding: [16, 16] });
     map.on("mousemove", ({ latlng }) => {
       const x = Math.floor(latlng.lng);

@@ -32,7 +32,28 @@ jobs:
           repository: ColtSaboteur/civnodes-map-tiles
           ref: main
           path: site/map-data
+          sparse-checkout: api
           persist-credentials: false
+
+      - name: Pin remote tiles to the map configuration
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import urllib.request
+          from pathlib import Path
+
+          commit = subprocess.check_output(["git", "-C", "site/map-data", "rev-parse", "HEAD"], text=True).strip()
+          url = f"https://raw.githubusercontent.com/ColtSaboteur/civnodes-map-tiles/{commit}/tiles/{{z}}/{{x}}/{{y}}.png"
+          with urllib.request.urlopen(url.format(z=0, x=0, y=0), timeout=30) as response:
+              if response.read(8) != b"\x89PNG\r\n\x1a\n":
+                  raise ValueError("The pinned remote map tile is not a PNG.")
+          path = Path("site/map-data/api/config.json")
+          config = json.loads(path.read_text())
+          config["tileSettings"]["tileUrl"] = url
+          path.write_text(json.dumps(config, indent=2) + "\n")
+          print(f"Terrain tiles pinned to {commit}; excluded from the Pages package.")
+          PY
 
       - name: Check out photospheres
         uses: actions/checkout@v6
@@ -45,8 +66,9 @@ jobs:
       - name: Check website size
         run: |
           test -s site/map-data/api/config.json
-          test -s site/map-data/tiles/0/0/0.png
+          test ! -d site/map-data/tiles
           bytes=$(du --exclude=.git --exclude=.github -sb site | cut -f1)
+          echo "Pages package: $bytes bytes"
           if [ "$bytes" -ge 1000000000 ]; then
             echo "::error::Website is $bytes bytes; GitHub Pages requires a site smaller than 1 GB."
             exit 1
@@ -59,7 +81,10 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

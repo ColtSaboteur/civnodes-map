@@ -27,6 +27,13 @@ The generator writes `site/map-data/tiles/` and `site/map-data/api/config.json` 
 It only needs `input/map.sqlite`. PNG compression preserves every pixel; palette
 encoding is used only when it reproduces the RGB pixels exactly.
 
+Local previews read these tile files directly. During deployment, the workflow
+checks out only the tiles repository's `api/` directory and adds a `tileUrl` to
+the published configuration. Browsers fetch the original PNGs from GitHub's public
+raw file host, pinned to that checkout's commit so bounds and terrain stay in sync.
+The tiles are excluded from the Pages package to avoid syncing 87,000 image files
+on every website deployment. Push tile updates before deploying the website.
+
 To losslessly recompress an existing set without a database:
 
 ```sh

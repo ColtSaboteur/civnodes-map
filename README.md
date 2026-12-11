@@ -33,4 +33,4 @@ Open [localhost:8080](http://localhost:8080). The browser loads Leaflet, SQL.js,
 | [civnodes-map-tiles](https://github.com/ColtSaboteur/civnodes-map-tiles) | Map tiles and world bounds |
 | [civnodes-map-panoramas](https://github.com/ColtSaboteur/civnodes-map-panoramas) | Photosphere images and locations |
 
-The GitHub Pages workflow checks out the data repositories' `main` branches during deployment. See the [update guide](docs/updating.md) for rendering tiles, editing data, and testing changes.
+The GitHub Pages workflow reads the data repositories' `main` branches during deployment. Terrain PNGs load directly from the public tiles repository, pinned to the same commit as the map bounds. This keeps the 87,000-file terrain set out of the Pages package. See the [update guide](docs/updating.md) for rendering tiles, editing data, and testing changes.
