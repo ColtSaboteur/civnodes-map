@@ -54,17 +54,33 @@
           </div>
         </form>
 
-        <div class="section">
-          <label>Claims overlay</label>
+        <div class="section claims-section">
+          <label>Claim polygons</label>
+          <div class="row toggle-row">
+            <input id="claims-polygons-toggle" type="checkbox" checked disabled>
+            <label for="claims-polygons-toggle">Show claim polygons</label>
+          </div>
+          <div class="slider-row">
+            <label for="claims-polygons-opacity">Opacity:</label>
+            <input id="claims-polygons-opacity" type="range" min="0" max="100" value="30" disabled>
+            <output id="claims-polygons-opacity-value">30%</output>
+          </div>
+          <p class="file-status">Last updated: <time id="claims-updated">Unavailable</time></p>
+          <p id="claims-polygons-status" class="file-status" aria-live="polite">Loading claim polygons.</p>
+        </div>
+
+        <div class="section claims-section">
+          <label>Claims reference image</label>
           <div class="row toggle-row">
             <input id="claims-toggle" type="checkbox">
-            <label for="claims-toggle">Show claims overlay</label>
+            <label for="claims-toggle">Show claims image</label>
           </div>
           <div class="slider-row">
             <label for="claims-opacity">Opacity:</label>
             <input id="claims-opacity" type="range" min="0" max="100" value="70">
             <output id="claims-opacity-value">70%</output>
           </div>
+          <p class="file-status">Last updated: <time id="claims-image-updated">Unavailable</time></p>
           <p id="claims-status" class="file-status" aria-live="polite"></p>
         </div>
 
@@ -147,6 +163,6 @@
     </dialog>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

@@ -64,6 +64,9 @@ input[type="range"] { padding: 0; cursor: pointer; accent-color: var(--cyan); }
 .toggle-row { gap: 8px; margin-top: 10px; }
 .toggle-row input { width: auto; margin: 0; accent-color: var(--cyan); }
 .toggle-row label, .slider-row label { margin: 0; color: var(--text-dim); font-size: 11px; text-transform: none; letter-spacing: normal; }
+.claims-section .toggle-row { margin-top: 0; }
+.claims-section .toggle-row label { display: inline-flex; align-items: center; min-height: 44px; flex: 1; cursor: pointer; }
+.claims-section input:disabled + label { opacity: .6; cursor: not-allowed; }
 .slider-row input { flex: 1; }
 .slider-row output { min-width: 32px; color: var(--text); font-size: 11px; text-align: right; }
 .file-status { margin: 6px 0 0; color: var(--text-dim); font-size: 11px; line-height: 1.45; }

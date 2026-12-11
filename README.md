@@ -4,12 +4,13 @@ An interactive map of the CivNodes world, with settlements, claims, photospheres
 
 [**Open the map**](https://civ-nodes-map.com/) · [Updating map data](docs/updating.md) · [CivNodes](https://civnodes.com/)
 
-![CivNodes map preview](site/images/og_image.png)
+![CivNodes claims reference map](site/images/claims.png)
 
 ## Explore
 
 - Jump to X/Z coordinates and inspect the world map.
-- Toggle settlements, claims, and 360° photospheres.
+- View claim polygons by default, compare the reference image, and check the claims' last update date.
+- Toggle settlements and 360° photospheres.
 - Load node data from the included JSMacros scraper or a SnitchMod database as an overlay.
 
 ## Run locally
@@ -28,7 +29,7 @@ Open [localhost:8080](http://localhost:8080). The browser loads Leaflet, SQL.js,
 
 | Repository | Contents |
 | --- | --- |
-| [civnodes-map](https://github.com/ColtSaboteur/civnodes-map) | Website, settlements, claims image, and tile generator |
+| [civnodes-map](https://github.com/ColtSaboteur/civnodes-map) | Website, settlements, claim polygons and reference image, and tile generator |
 | [civnodes-map-tiles](https://github.com/ColtSaboteur/civnodes-map-tiles) | Map tiles and world bounds |
 | [civnodes-map-panoramas](https://github.com/ColtSaboteur/civnodes-map-panoramas) | Photosphere images and locations |
 

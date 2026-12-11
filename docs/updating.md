@@ -37,7 +37,37 @@ python3 scripts/generate_map.py --optimize-existing
 
 ## Update claims
 
-Put the new image of the claims map at `site/images/claims.png` and commit.
+The claims have two independent layers: **Show claim polygons** is on by default;
+**Show claims image** is off. Both display the last update date from
+`site/api/claims.json`. This is the date the published layer was updated, not a
+claim's effective date.
+
+1. Replace `site/images/claims.png` with the reference image.
+2. Update the boundaries in `site/api/claims.json` and set `updatedAt` to the
+   update date in `YYYY-MM-DD` format.
+3. Set `source.width` and `source.height` to the image's pixel dimensions. The
+   current image spans X/Z −15,000 to +15,000, inside the terrain tile bounds of
+   −15,360 to +15,360. Keep `source.worldBounds` calibrated to the reference's
+   coastlines; stretching the image to the tile bounds misaligns it.
+4. Preview both layers, compare borders and coastlines at several zoom levels,
+   then commit the image and its claim data together.
+
+Each claim has a `name`, hex `color`, and `polygons`. Each polygon stores an
+`outer` closed ring of `[pixelX, pixelY]` vertices measured from the image's
+top-left corner, and optional `holes` for enclaves. Separate islands use separate
+polygons. The first and last vertex of every ring must match. The website converts
+these pixels to world X/Z coordinates using the same bounds as the image overlay.
+
+The initial boundaries are approximate manual traces of the supplied raster image;
+unlabeled territory is omitted and abbreviated names are kept from the reference.
+Inspect the original image when a label obscures a boundary. Hover a polygon for
+its name, or click/tap it for its update date.
+
+With Node.js 22 or newer, check the claim geometry and pixel conversion with:
+
+```sh
+node scripts/test-claims.mjs
+```
 
 ## Update settlements
 

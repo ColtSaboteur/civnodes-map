@@ -1,3 +1,5 @@
+import { claimsData } from "./claims-data.js";
+
 (() => {
   const DEFAULT_LEGEND = {
     "█": { name: "Nodes", color: "#ff5470" },
@@ -330,7 +332,9 @@
     });
 
     const claimsToggle = document.getElementById("claims-toggle");
-    const claims = L.imageOverlay("images/claims.png", bounds, { opacity: .7 });
+    const claims = L.imageOverlay("images/claims.png", [[-15000, -15000], [15000, 15000]], {
+      opacity: .7, alt: "CivNodes claims reference map"
+    });
     const claimsOpacity = opacityControl("claims-opacity", "claims-opacity-value", (opacity) => claims.setOpacity(opacity));
     claimsOpacity.update();
     claims.on("load", () => {
@@ -340,6 +344,31 @@
       setStatus(claimsStatus, "Claims image could not load. Publish site/images/claims.png.", true);
     });
     claimsToggle.addEventListener("change", ({ target }) => target.checked ? claims.addTo(map) : map.removeLayer(claims));
+
+    const polygonsToggle = document.getElementById("claims-polygons-toggle");
+    const polygonsStatus = document.getElementById("claims-polygons-status");
+    try {
+      const data = claimsData(await getJson("api/claims.json"));
+      claims.setBounds(data.imageBounds);
+      for (const id of ["claims-updated", "claims-image-updated"]) {
+        const time = document.getElementById(id);
+        time.dateTime = data.updatedAt;
+        time.textContent = data.updatedAt;
+      }
+      const layer = L.featureGroup(data.claims.map((claim) => L.polygon(claim.polygons, {
+        color: claim.color, weight: 2, fillColor: claim.color, fillOpacity: .3
+      }).bindTooltip(escapeHtml(claim.name), { sticky: true }).bindPopup(
+        `<h2>${escapeHtml(claim.name)}</h2><p>Last updated: ${data.updatedAt}</p><p>Approximate boundary traced from the claims reference image.</p>`
+      )));
+      const opacity = opacityControl("claims-polygons-opacity", "claims-polygons-opacity-value", (value) => layer.setStyle({ fillOpacity: value }));
+      opacity.input.disabled = false;
+      opacity.update();
+      setLayerToggle("claims-polygons-toggle", layer, map);
+      setStatus(polygonsStatus, "Boundaries traced from the reference image.");
+    } catch (error) {
+      polygonsToggle.disabled = true;
+      setStatus(polygonsStatus, `Claim polygons could not load. ${error.message}`, true);
+    }
 
     const settlementsToggle = document.getElementById("settlements-toggle");
     try {
