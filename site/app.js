@@ -358,13 +358,13 @@ import { claimsData } from "./claims-data.js";
       const layer = L.featureGroup(data.claims.map((claim) => L.polygon(claim.polygons, {
         color: claim.color, weight: 2, fillColor: claim.color, fillOpacity: .3
       }).bindTooltip(escapeHtml(claim.name), { sticky: true }).bindPopup(
-        `<h2>${escapeHtml(claim.name)}</h2><p>Last updated: ${data.updatedAt}</p><p>Approximate boundary traced from the claims reference image.</p>`
+        `<h2>${escapeHtml(claim.name)}</h2><p>Last updated: ${data.updatedAt}</p>`
       )));
       const opacity = opacityControl("claims-polygons-opacity", "claims-polygons-opacity-value", (value) => layer.setStyle({ fillOpacity: value }));
       opacity.input.disabled = false;
       opacity.update();
       setLayerToggle("claims-polygons-toggle", layer, map);
-      setStatus(polygonsStatus, "Boundaries traced from the reference image.");
+      setStatus(polygonsStatus, "");
     } catch (error) {
       polygonsToggle.disabled = true;
       setStatus(polygonsStatus, `Claim polygons could not load. ${error.message}`, true);

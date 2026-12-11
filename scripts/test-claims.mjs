@@ -5,14 +5,25 @@ import { claimsData } from "../site/claims-data.js";
 
 const fixture = () => ({
   updatedAt: "2026-12-10",
+  coordinateSystem: "world-xz",
+  worldBounds: { minX: -15360, minZ: -15360, maxX: 15360, maxZ: 15360 },
   source: { width: 1200, height: 1200, worldBounds: { minX: -15000, minZ: -15000, maxX: 15000, maxZ: 15000 } },
-  claims: [{ name: "Test claim", color: "#123456", polygons: [{ outer: [[0, 0], [1200, 0], [600, 1200], [0, 0]] }] }]
+  claims: [{ name: "Test claim", color: "#123456", polygons: [{ outer: [[-15000, -15000], [15000, -15000], [0, 15000], [-15000, -15000]] }] }]
 });
 
-test("image pixels use X/Z bounds with positive Z downward", () => {
+test("world X/Z coordinates use positive Z downward", () => {
   const data = claimsData(fixture());
   assert.deepEqual(data.imageBounds, [[-15000, -15000], [15000, 15000]]);
   assert.deepEqual(data.claims[0].polygons[0][0], [[-15000, -15000], [-15000, 15000], [15000, 0], [-15000, -15000]]);
+});
+
+test("changing the reference image calibration does not move claim polygons", () => {
+  const original = fixture();
+  const changed = fixture();
+  changed.source.width = 2400;
+  changed.source.worldBounds.minX = -14000;
+  assert.deepEqual(claimsData(changed).claims, claimsData(original).claims);
+  assert.notDeepEqual(claimsData(changed).imageBounds, claimsData(original).imageBounds);
 });
 
 test("keeps disconnected islands as separate polygons", () => {
@@ -27,16 +38,16 @@ test("preserves enclave holes inside the owning polygon", () => {
   data.claims[0].polygons[0].holes = [hole];
   const polygon = claimsData(data).claims[0].polygons[0];
   assert.equal(polygon.length, 2);
-  assert.deepEqual(polygon[1][0], [-2500, -2500]);
+  assert.deepEqual(polygon[1][0], [500, 500]);
 });
 
-test("rejects invalid dates, bounds, colors, open rings and off-image vertices", () => {
+test("rejects invalid dates, bounds, colors, open rings and off-world vertices", () => {
   for (const mutate of [
     (data) => { data.updatedAt = "2026-02-30"; },
     (data) => { data.source.worldBounds.maxZ = -15000; },
     (data) => { data.claims[0].color = "red"; },
     (data) => { data.claims[0].polygons[0].outer.pop(); },
-    (data) => { data.claims[0].polygons[0].outer[1][0] = 1201; }
+    (data) => { data.claims[0].polygons[0].outer[1][0] = 15361; }
   ]) {
     const data = fixture();
     mutate(data);

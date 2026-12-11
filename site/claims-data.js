@@ -10,10 +10,12 @@ export function claimsData(data) {
     throw new Error("Claims need image dimensions and calibrated world bounds.");
   }
   if (!Array.isArray(claims) || !claims.length) throw new Error("No claim polygons were published.");
-  const point = ([x, y]) => [
-    extent.minZ + y / source.height * (extent.maxZ - extent.minZ),
-    extent.minX + x / source.width * (extent.maxX - extent.minX)
-  ];
+  const world = data.worldBounds;
+  if (data.coordinateSystem !== "world-xz" || !world
+      || ![world.minX, world.minZ, world.maxX, world.maxZ].every(Number.isFinite)
+      || world.minX >= world.maxX || world.minZ >= world.maxZ) {
+    throw new Error("Claims need world X/Z coordinates and valid world bounds.");
+  }
   return {
     updatedAt,
     imageBounds: [[extent.minZ, extent.minX], [extent.maxZ, extent.maxX]],
@@ -22,11 +24,11 @@ export function claimsData(data) {
           || !Array.isArray(polygons) || !polygons.length) throw new Error("Each claim needs a name, color and polygons.");
       const parseRing = (ring) => {
         if (!Array.isArray(ring) || ring.length < 4 || ring.some((p) => !Array.isArray(p) || p.length !== 2
-            || !p.every(Number.isFinite) || p[0] < 0 || p[0] > source.width || p[1] < 0 || p[1] > source.height)
+            || !p.every(Number.isFinite) || p[0] < world.minX || p[0] > world.maxX || p[1] < world.minZ || p[1] > world.maxZ)
             || ring[0][0] !== ring.at(-1)[0] || ring[0][1] !== ring.at(-1)[1]) {
           throw new Error(`Invalid polygon for ${name}.`);
         }
-        return ring.map(point);
+        return ring.map(([x, z]) => [z, x]);
       };
       return { name, color, polygons: polygons.map(({ outer, holes = [] }) => [parseRing(outer), ...holes.map(parseRing)]) };
     })

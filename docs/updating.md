@@ -53,17 +53,20 @@ claim's effective date.
    then commit the image and its claim data together.
 
 Each claim has a `name`, hex `color`, and `polygons`. Each polygon stores an
-`outer` closed ring of `[pixelX, pixelY]` vertices measured from the image's
-top-left corner, and optional `holes` for enclaves. Separate islands use separate
-polygons. The first and last vertex of every ring must match. The website converts
-these pixels to world X/Z coordinates using the same bounds as the image overlay.
+`outer` closed ring of **world `[X, Z]` coordinates**, and optional `holes` for
+enclaves. Separate islands use separate polygons. The first and last vertex of
+every ring must match. `coordinateSystem` is `world-xz`; the top-level
+`worldBounds` limits valid coordinates. Claim positions are independent of the
+reference image's size and calibration.
 
-The initial boundaries are approximate manual traces of the supplied raster image;
-unlabeled territory is omitted and abbreviated names are kept from the reference.
-Inspect the original image when a label obscures a boundary. Hover a polygon for
-its name, or click/tap it for its update date.
+Use the reference image to guide ownership and inland divisions, then fit coastal
+edges to the actual terrain tiles. The current coastal outlines use the zoom-3
+terrain (15 world blocks per pixel), including small islands. Where tiles lack
+terrain, the reference guides the boundary. Unlabeled territory is omitted and
+abbreviated names are kept from the reference. Hover a polygon for its name, or
+click/tap it for its update date.
 
-With Node.js 22 or newer, check the claim geometry and pixel conversion with:
+With Node.js 22 or newer, check the claim geometry and coordinate conversion with:
 
 ```sh
 node scripts/test-claims.mjs
