@@ -45,11 +45,12 @@ python3 scripts/generate_map.py --optimize-existing
 ## Update claims
 
 The claims have two independent layers: **Show claim polygons** is on by default;
-**Show claims image** is off. Both display the last update date from
-`site/api/claims.json`. This is the date the published layer was updated, not a
-claim's effective date.
+**Show claims image** is off. Each displays its own last update date from
+`site/api/claims.json`: `updatedAt` for polygons and `source.updatedAt` for the
+image. These dates describe publication, not a claim's effective date.
 
-1. Replace `site/images/claims.png` with the reference image.
+1. Replace `site/images/claims.png` with the reference image and set
+   `source.updatedAt` to the image update date in `YYYY-MM-DD` format.
 2. Update the boundaries in `site/api/claims.json` and set `updatedAt` to the
    update date in `YYYY-MM-DD` format.
 3. Set `source.width` and `source.height` to the image's pixel dimensions. The

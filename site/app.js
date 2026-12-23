@@ -351,10 +351,10 @@ import { claimsData } from "./claims-data.js";
     try {
       const data = claimsData(await getJson("api/claims.json"));
       claims.setBounds(data.imageBounds);
-      for (const id of ["claims-updated", "claims-image-updated"]) {
+      for (const [id, date] of [["claims-updated", data.updatedAt], ["claims-image-updated", data.imageUpdatedAt]]) {
         const time = document.getElementById(id);
-        time.dateTime = data.updatedAt;
-        time.textContent = data.updatedAt;
+        time.dateTime = date;
+        time.textContent = date;
       }
       const layer = L.featureGroup(data.claims.map((claim) => L.polygon(claim.polygons, {
         color: claim.color, weight: 2, fillColor: claim.color, fillOpacity: .3

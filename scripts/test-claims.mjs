@@ -7,12 +7,14 @@ const fixture = () => ({
   updatedAt: "2026-12-10",
   coordinateSystem: "world-xz",
   worldBounds: { minX: -15360, minZ: -15360, maxX: 15360, maxZ: 15360 },
-  source: { width: 1200, height: 1200, worldBounds: { minX: -15000, minZ: -15000, maxX: 15000, maxZ: 15000 } },
+  source: { updatedAt: "2026-12-23", width: 1200, height: 1200, worldBounds: { minX: -15000, minZ: -15000, maxX: 15000, maxZ: 15000 } },
   claims: [{ name: "Test claim", color: "#123456", polygons: [{ outer: [[-15000, -15000], [15000, -15000], [0, 15000], [-15000, -15000]] }] }]
 });
 
 test("world X/Z coordinates use positive Z downward", () => {
   const data = claimsData(fixture());
+  assert.equal(data.updatedAt, "2026-12-10");
+  assert.equal(data.imageUpdatedAt, "2026-12-23");
   assert.deepEqual(data.imageBounds, [[-15000, -15000], [15000, 15000]]);
   assert.deepEqual(data.claims[0].polygons[0][0], [[-15000, -15000], [-15000, 15000], [15000, 0], [-15000, -15000]]);
 });
@@ -44,6 +46,7 @@ test("preserves enclave holes inside the owning polygon", () => {
 test("rejects invalid dates, bounds, colors, open rings and off-world vertices", () => {
   for (const mutate of [
     (data) => { data.updatedAt = "2026-02-30"; },
+    (data) => { data.source.updatedAt = "2026-02-30"; },
     (data) => { data.source.worldBounds.maxZ = -15000; },
     (data) => { data.claims[0].color = "red"; },
     (data) => { data.claims[0].polygons[0].outer.pop(); },

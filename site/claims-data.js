@@ -1,8 +1,10 @@
 export function claimsData(data) {
   const { source, claims, updatedAt } = data;
-  const date = new Date(`${updatedAt}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(updatedAt) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== updatedAt) {
-    throw new Error("Claims need a valid YYYY-MM-DD update date.");
+  for (const value of [updatedAt, source?.updatedAt]) {
+    const date = new Date(`${value}T00:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+      throw new Error("Claims layers need valid YYYY-MM-DD update dates.");
+    }
   }
   const extent = source?.worldBounds;
   if (!extent || ![extent.minX, extent.minZ, extent.maxX, extent.maxZ, source.width, source.height].every(Number.isFinite)
@@ -18,6 +20,7 @@ export function claimsData(data) {
   }
   return {
     updatedAt,
+    imageUpdatedAt: source.updatedAt,
     imageBounds: [[extent.minZ, extent.minX], [extent.maxZ, extent.maxX]],
     claims: claims.map(({ name, color, polygons }) => {
       if (typeof name !== "string" || !name.trim() || !/^#[0-9a-f]{6}$/i.test(color)
